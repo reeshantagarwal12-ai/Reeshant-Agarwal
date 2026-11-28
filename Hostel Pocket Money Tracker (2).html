@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hostel Pocket Money Tracker</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--text:#1d2a24;--mute:#6b7770;--line:#e4e0d6;--acc:#1f7a5a;--acc-t:#fff;--out:#c2410c;--in:#1f7a5a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--card:#1b241f;--text:#e8efe9;--mute:#97a69d;--line:#2b3830;--acc:#43b88f;--acc-t:#08130e;--out:#fb923c;--in:#43b88f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121815;--card:#1b241f;--text:#e8efe9;--mute:#97a69d;--line:#2b3830;--acc:#43b88f;--acc-t:#08130e;--out:#fb923c;--in:#43b88f;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;margin:0 0 2px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:.9rem}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat small{color:var(--mute);display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+.stat b{font-size:1.5rem;display:block;margin-top:2px}
+.stat span{font-size:.8rem;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:680px){.two{grid-template-columns:1fr}}
+h2{font-size:1rem;margin:0 0 10px}
+label{display:block;font-size:.8rem;color:var(--mute);margin:8px 0 3px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--acc-t);border-color:var(--acc)}
+.btn{width:100%;margin-top:12px;padding:11px;border:0;border-radius:10px;background:var(--acc);color:var(--acc-t);font:inherit;font-weight:600;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .m{color:var(--mute);font-size:.8rem}
+.amt{font-weight:600;white-space:nowrap}
+.amt.out{color:var(--out)}.amt.in{color:var(--in)}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:1.1rem;padding:4px 8px}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.cat{margin-bottom:10px;font-size:.9rem}
+.cat div:first-child{display:flex;justify-content:space-between}
+.empty{color:var(--mute);text-align:center;padding:18px 0;font-size:.9rem}
+.warn{color:var(--out)}
+.inline{display:flex;gap:8px;align-items:center}
+.inline input{max-width:140px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Hostel Pocket Money Tracker</h1><p class="sub">Log what you receive and what you spend, day by day.</p></div>
+    <div style="width:170px"><label for="month" style="margin-top:0">Month</label><input type="month" id="month"></div>
+  </div>
+
+  <div class="grid">
+    <div class="card stat"><small>Balance (all time)</small><b id="sBal">₹0</b><span id="sBalN"></span></div>
+    <div class="card stat"><small>Received this month</small><b id="sIn">₹0</b></div>
+    <div class="card stat"><small>Spent this month</small><b id="sOut">₹0</b></div>
+    <div class="card stat"><small>Spent today</small><b id="sToday">₹0</b><span id="sTodayN"></span></div>
+    <div class="card stat"><small>Safe to spend / day</small><b id="sSafe">–</b><span id="sSafeN"></span></div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>Add an entry</h2>
+      <div class="seg"><button id="tOut" class="on" type="button">Expense</button><button id="tIn" type="button">Pocket money</button></div>
+      <label for="amt">Amount (₹)</label><input id="amt" type="number" min="0" step="1" inputmode="decimal" placeholder="e.g. 120">
+      <label for="cat">Category</label><select id="cat"></select>
+      <label for="date">Date</label><input id="date" type="date">
+      <label for="note">Note (optional)</label><input id="note" type="text" maxlength="60" placeholder="e.g. Canteen lunch">
+      <button class="btn" id="add" type="button">Add entry</button>
+      <p class="warn" id="err" style="margin:8px 0 0;font-size:.85rem"></p>
+    </div>
+    <div class="card">
+      <h2>Where it went this month</h2>
+      <div id="cats"></div>
+      <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+        <label for="limit" style="margin-top:0">Daily spending limit (optional)</label>
+        <div class="inline"><input id="limit" type="number" min="0" placeholder="₹ per day"><span id="limitN" class="sub" style="margin:0"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <h2>Entries</h2>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+const CATS=["Mess & food","Snacks & canteen","Laundry","Travel","Stationery","Recreation","Hostel fees","Other"];
+const $=id=>document.getElementById(id);
+let S={tx:[],limit:0},type="out";
+try{const r=localStorage.getItem("hostel-tracker");if(r){const p=JSON.parse(r);if(p&&Array.isArray(p.tx))S=p}}catch(e){}
+function save(){try{localStorage.setItem("hostel-tracker",JSON.stringify(S))}catch(e){}}
+const fmt=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=iso(new Date());
+$("month").value=today.slice(0,7);$("date").value=today;$("limit").value=S.limit||"";
+function setCats(){$("cat").innerHTML=(type==="in"?["Pocket money","Home transfer","Other income"]:CATS).map(c=>"<option>"+c+"</option>").join("")}
+function setType(t){type=t;$("tOut").classList.toggle("on",t==="out");$("tIn").classList.toggle("on",t==="in");setCats()}
+$("tOut").onclick=()=>setType("out");$("tIn").onclick=()=>setType("in");setCats();
+$("add").onclick=()=>{
+  const a=parseFloat($("amt").value);
+  if(!(a>0)){$("err").textContent="Enter an amount greater than zero.";return}
+  $("err").textContent="";
+  S.tx.push({id:Date.now()+Math.random(),type,amt:a,cat:$("cat").value,date:$("date").value||today,note:$("note").value.trim()});
+  $("amt").value="";$("note").value="";save();render();
+};
+$("month").onchange=render;
+$("limit").oninput=()=>{S.limit=parseFloat($("limit").value)||0;save();render()};
+function del(id){S.tx=S.tx.filter(t=>t.id!==id);save();render()}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(){
+  const m=$("month").value||today.slice(0,7);
+  const all=S.tx,inM=all.filter(t=>t.date.slice(0,7)===m);
+  const sum=(a,ty)=>a.filter(t=>t.type===ty).reduce((s,t)=>s+t.amt,0);
+  const bal=sum(all,"in")-sum(all,"out");
+  $("sBal").textContent=fmt(bal);$("sBal").style.color=bal<0?"var(--out)":"";
+  $("sBalN").textContent=bal<0?"You’re overspent":"Received minus spent";
+  $("sIn").textContent=fmt(sum(inM,"in"));$("sOut").textContent=fmt(sum(inM,"out"));
+  const td=sum(all.filter(t=>t.date===today),"out");
+  $("sToday").textContent=fmt(td);
+  const lim=S.limit;
+  $("sTodayN").textContent=lim?(td>lim?"Over limit by "+fmt(td-lim):fmt(lim-td)+" left today"):"";
+  $("limitN").textContent=lim?"Set to "+fmt(lim)+"/day":"";
+  const now=new Date(),[y,mo]=m.split("-").map(Number);
+  if(m===today.slice(0,7)){
+    const dim=new Date(y,mo,0).getDate(),left=dim-now.getDate()+1;
+    $("sSafe").textContent=bal>0?fmt(bal/left):"₹0";$("sSafeN").textContent=left+" day"+(left>1?"s":"")+" left this month";
+  }else{$("sSafe").textContent="–";$("sSafeN").textContent="Pick the current month"}
+  const out=inM.filter(t=>t.type==="out"),tot=sum(inM,"out"),by={};
+  out.forEach(t=>by[t.cat]=(by[t.cat]||0)+t.amt);
+  const ks=Object.keys(by).sort((a,b)=>by[b]-by[a]);
+  $("cats").innerHTML=ks.length?ks.map(k=>'<div class="cat"><div><span>'+esc(k)+'</span><b>'+fmt(by[k])+'</b></div><div class="bar"><i style="width:'+(by[k]/tot*100)+'%"></i></div></div>').join(""):'<div class="empty">No expenses this month yet.</div>';
+  const rows=inM.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  $("list").innerHTML=rows.length?rows.map(t=>'<div class="row"><div><div>'+esc(t.cat)+(t.note?' · '+esc(t.note):'')+'</div><div class="m">'+t.date+'</div></div><div class="inline"><span class="amt '+t.type+'">'+(t.type==="in"?"+":"−")+fmt(t.amt)+'</span><button class="x" aria-label="Delete entry" data-id="'+t.id+'">✕</button></div></div>').join(""):'<div class="empty">Nothing logged for this month. Add your first entry above.</div>';
+  document.querySelectorAll(".x").forEach(b=>b.onclick=()=>del(parseFloat(b.dataset.id)));
+}
+render();
+</script>
+</body>
+</html>
